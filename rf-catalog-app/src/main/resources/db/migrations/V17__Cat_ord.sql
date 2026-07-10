@@ -1,0 +1,31 @@
+ALTER TABLE KLF_FEATURE_CATEGORY ADD COLUMN IF NOT EXISTS ORD INTEGER;
+
+UPDATE KLF_FEATURE_CATEGORY
+SET ORD = 1000,
+    UPDATED_BY = 'system',
+    UPDATED_AT = current_timestamp
+WHERE ID = 3;
+
+UPDATE KLF_FEATURE_CATEGORY
+SET ORD = 999,
+    UPDATED_BY = 'system',
+    UPDATED_AT = current_timestamp
+WHERE ID = 5;
+
+UPDATE KLF_FEATURE_CATEGORY
+SET ORD = 998,
+    UPDATED_BY = 'system',
+    UPDATED_AT = current_timestamp
+WHERE ID = 20;
+
+UPDATE KLF_FEATURE_CATEGORY
+SET ORD = 997,
+    UPDATED_BY = 'system',
+    UPDATED_AT = current_timestamp
+WHERE ID = 4;
+
+UPDATE KLF_FEATURE_CATEGORY
+SET ORD = 996,
+    UPDATED_BY = 'system',
+    UPDATED_AT = current_timestamp
+WHERE ID = 21;
