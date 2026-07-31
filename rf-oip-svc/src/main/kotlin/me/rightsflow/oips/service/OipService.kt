@@ -330,9 +330,9 @@ class OipService(
         val rootId = getRootId(oipId)
         val levelMap = findLevelsFromRoot(rootId, hierarchyIds)
 
-        // Сортировка: сначала по абсолютному уровню иерархии, затем по id
+        // Сортировка: сначала по абсолютному уровню иерархии, затем по partNum, id
         val sortedOips = oips.sortedWith(
-            compareBy({ levelMap[it.id] ?: Int.MAX_VALUE }, { it.id })
+            compareBy({ levelMap[it.id] ?: Int.MAX_VALUE }, { it.partNum }, { it.id })
         )
 
         // Получаем родителей для всех OIP одним запросом
