@@ -24,6 +24,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.OffsetDateTime
+import kotlin.RuntimeException
 
 @Service
 class OipService(
@@ -130,7 +131,8 @@ class OipService(
             duration = DurationUtil.fromStringHHmmss(req.duration),
             description = req.description,
             nativeName = req.nativeName,
-            releaseYear = req.releaseYear
+            releaseYear = req.releaseYear,
+            aclSync = false
         ).apply {
             createdBy = subProvider.currentSub()
             createdAt = OffsetDateTime.now()
@@ -150,39 +152,42 @@ class OipService(
     @Transactional
     fun update(id: Int, req: OipUpdateRequest): OipDto {
         val e = repo.findById(id).orElseThrow { EntityNotFoundWithClsException(id, Oip::class.java) }
-        // NOT NULL поля: если пришло null — НЕ меняем
-        req.idOipSuperType?.let { e.idOipSuperType = it }
-        req.idOipType?.let { e.idOipType = it }
-        req.name?.let { e.name = it }
-        req.partNum?.let { e.partNum = it }
-        req.partCount?.let { e.partCount = it }
-        // GUID nullable — меняем если прислали
-        if (req.guid != null) e.guid = req.guid
-        // DURATION nullable — записываем что пришло (включая null)
-        e.duration = DurationUtil.fromStringHHmmss(req.duration)
-        // DESCRIPTION nullable — записываем что пришло (включая null)
-        e.description = req.description
-        e.nativeName = req.nativeName
-        e.releaseYear = req.releaseYear
-        e.updatedBy = subProvider.currentSub()
-        e.updatedAt = OffsetDateTime.now()
+        if (!e.aclSync) {
+            // NOT NULL поля: если пришло null — НЕ меняем
+            req.idOipSuperType?.let { e.idOipSuperType = it }
+            req.idOipType?.let { e.idOipType = it }
+            req.name?.let { e.name = it }
+            req.partNum?.let { e.partNum = it }
+            req.partCount?.let { e.partCount = it }
+            // GUID nullable — меняем если прислали
+            if (req.guid != null) e.guid = req.guid
+            // DURATION nullable — записываем что пришло (включая null)
+            e.duration = DurationUtil.fromStringHHmmss(req.duration)
+            // DESCRIPTION nullable — записываем что пришло (включая null)
+            e.description = req.description
+            e.nativeName = req.nativeName
+            e.releaseYear = req.releaseYear
+            e.updatedBy = subProvider.currentSub()
+            e.updatedAt = OffsetDateTime.now()
 
-        repo.saveAndFlush(e)
-        em.refresh(e)
+            repo.saveAndFlush(e)
+            em.refresh(e)
 
-        if (!req.propsUpdate.isEmpty())
-            pgeService.updatePropertiesBatch(PropertyUpdateBatchRequest(req.propsUpdate.map {
-                PropertyUpdateBatchDto(e.id!!.toLong(), OIP_CODE_PG, it.property, it.value)
-            }))
-
+            if (!req.propsUpdate.isEmpty())
+                pgeService.updatePropertiesBatch(PropertyUpdateBatchRequest(req.propsUpdate.map {
+                    PropertyUpdateBatchDto(e.id!!.toLong(), OIP_CODE_PG, it.property, it.value)
+                }))
+        } else throw RuntimeException("OIP for id: $id can't be updated!")
         return getById(e.id!!)
     }
 
     @Transactional
     fun delete(id: Int) {
-        if (!repo.existsById(id)) throw EntityNotFoundWithClsException(id, Oip::class.java)
+        //if (!repo.existsById(id)) throw EntityNotFoundWithClsException(id, Oip::class.java)
+        val e = repo.findById(id).orElseThrow { EntityNotFoundWithClsException(id, Oip::class.java) }
         if (!contractConstraintClient.checkOipConstraint(id)) {
-            repo.deleteById(id)
+            if (e.aclSync) throw RuntimeException("OIP for id: $id can't be deleted!")
+            repo.deleteByIdAndAclSync(id, false)
         } else {
             throw ConstraintException(id, Oip::class.java)
         }

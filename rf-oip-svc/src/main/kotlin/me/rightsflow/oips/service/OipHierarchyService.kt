@@ -6,6 +6,7 @@ import me.rightsflow.common.config.SecuritySubjectProvider
 import me.rightsflow.common.exception.EntityNotFoundWithClsException
 import me.rightsflow.oips.dto.request.OipHierarchyCreateRequest
 import me.rightsflow.oips.dto.response.OipHierarchyDto
+import me.rightsflow.oips.entity.Oip
 import me.rightsflow.oips.entity.OipHierarchy
 import me.rightsflow.oips.repository.OipHierarchyRepository
 import org.springframework.data.domain.Page
@@ -43,8 +44,10 @@ class OipHierarchyService(
 
     @Transactional
     fun delete(id: Int) {
-        if (!repo.existsById(id)) throw EntityNotFoundWithClsException(id, OipHierarchy::class.java)
-        repo.deleteById(id) // FK конфликты поймаем handler-ом → 409
+        //if (!repo.existsById(id)) throw EntityNotFoundWithClsException(id, OipHierarchy::class.java)
+        val e = repo.findById(id).orElseThrow { EntityNotFoundWithClsException(id, OipHierarchy::class.java) }
+        if (e.aclSync) throw RuntimeException("OipHierarchy for id: $id can't be deleted!")
+        repo.deleteByIdAndAclSync(id, false) // FK конфликты поймаем handler-ом → 409
     }
 
     private fun OipHierarchy.toDto() = OipHierarchyDto(

@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param
 
 interface OipRepository : JpaRepository<Oip, Int> {
 
+    fun deleteByIdAndAclSync(id: Int, aclSync: Boolean)
+
     @Query(
         """
         select o

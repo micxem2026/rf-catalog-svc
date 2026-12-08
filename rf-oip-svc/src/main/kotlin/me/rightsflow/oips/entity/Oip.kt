@@ -60,7 +60,11 @@ class Oip(
     var releaseYear: String? = null,
 
     @Column("FULL_NAME")
-    var fullName: String? = null
+    var fullName: String? = null,
+
+    @Column("ACL_SYNC")
+    var aclSync: Boolean = false
+
 ) : BaseAudit() {
 
     enum class NodeType {

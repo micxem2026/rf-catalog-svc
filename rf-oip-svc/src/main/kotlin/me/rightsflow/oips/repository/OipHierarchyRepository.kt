@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param
 
 interface OipHierarchyRepository : JpaRepository<OipHierarchy, Int> {
 
+    fun deleteByIdAndAclSync(id: Int, aclSync: Boolean)
+
     // Дети по ID_PARENT, сортировка по умолчанию — по PART_NUM дочерних ОИС
     @Query(
         value = """

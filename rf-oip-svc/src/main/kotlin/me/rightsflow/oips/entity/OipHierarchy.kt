@@ -19,7 +19,11 @@ class OipHierarchy(
     var idParent: Int,
 
     @Column(name = "ID_OIP", nullable = false)
-    var idOip: Int
+    var idOip: Int,
+
+    @Column("ACL_SYNC")
+    var aclSync: Boolean = false
+
 ) : BaseAudit() {
 
     @ManyToOne(fetch = FetchType.LAZY)
