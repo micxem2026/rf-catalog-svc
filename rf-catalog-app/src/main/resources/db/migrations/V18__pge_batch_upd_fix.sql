@@ -434,9 +434,6 @@ ALTER TABLE KLF_OIP
 ALTER TABLE KLF_OIP_HIERARCHY
     ADD COLUMN IF NOT EXISTS acl_sync boolean NOT NULL DEFAULT true;
 
-INSERT INTO LOV_OIP_TYPE (ID, ID_OIP_SUPER_TYPE, NAME)
-VALUES (1000, 1, 'Каталог') ON CONFLICT (ID) DO NOTHING;
-
 CREATE OR REPLACE FUNCTION rightsflow.ins_klf_oip_hierarchy(
     p_id_parent integer,
     p_id_oip integer,
